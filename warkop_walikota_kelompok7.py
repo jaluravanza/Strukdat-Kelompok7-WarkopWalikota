@@ -226,3 +226,129 @@ class HardimanMenuLinkedList:
         print("-" * 72)
         print(f"Tautan Circular: tail ([{self.tail.kode}]).next -> head ([{self.tail.next.kode}])")
         print("=" * 72)
+
+
+class HardimanUndoNode:
+    """Node Stack manual untuk menyimpan satu baris item pesanan yang diinput."""
+
+    def __init__(self, kode_menu, nama_menu, kategori, harga_satuan, jumlah):
+        self.kode_menu = kode_menu
+        self.nama_menu = nama_menu
+        self.kategori = kategori
+        self.harga_satuan = harga_satuan
+        self.jumlah = jumlah
+        self.subtotal = harga_satuan * jumlah
+        self.next = None
+
+
+class HardimanUndoStack:
+    """Stack manual (LIFO) berbasis pointer top untuk fitur Undo item kasir."""
+
+    def __init__(self):
+        self.top = None
+        self.size = 0
+
+    def hardiman_is_empty(self):
+        """Memeriksa apakah stack keranjang kosong."""
+        return self.top is None
+
+    def hardiman_push_item(self, katalog, kode_menu, jumlah):
+        """
+        Memvalidasi stok, mengurangi stok di katalog secara real-time,
+        lalu mendorong item ke puncak Stack (push).
+        """
+        menu = katalog.hardiman_cari_menu(kode_menu)
+        if menu is None:
+            return False, "Kode menu tidak ditemukan."
+        if jumlah <= 0:
+            return False, "Jumlah porsi harus lebih dari 0."
+        if menu.stok < jumlah:
+            return False, f"Stok tidak cukup. Sisa stok {menu.nama}: {menu.stok} porsi."
+        if not katalog.hardiman_kurangi_stok(kode_menu, jumlah):
+            return False, "Gagal mengurangi stok menu."
+        node_baru = HardimanUndoNode(
+            menu.kode, menu.nama, menu.kategori, menu.harga, jumlah
+        )
+        node_baru.next = self.top
+        self.top = node_baru
+        self.size += 1
+        return True, (
+            f"Berhasil tambah: {menu.nama} x{jumlah} "
+            f"({format_rupiah(node_baru.subtotal)})."
+        )
+
+    def hardiman_pop_undo(self, katalog):
+        """
+        Mengeluarkan item terakhir dari puncak Stack (pop) dan
+        mengembalikan stoknya ke katalog menu.
+        """
+        if self.top is None:
+            return None
+        node_keluar = self.top
+        self.top = self.top.next
+        node_keluar.next = None
+        self.size -= 1
+        katalog.hardiman_kembalikan_stok(node_keluar.kode_menu, node_keluar.jumlah)
+        return node_keluar
+
+    def hardiman_hitung_total_harga(self):
+        """Menghitung total harga seluruh item di dalam stack keranjang."""
+        total = 0
+        curr = self.top
+        while curr is not None:
+            total += curr.subtotal
+            curr = curr.next
+        return total
+
+    def hardiman_hitung_total_porsi(self):
+        """Menghitung total porsi seluruh item di dalam stack keranjang."""
+        total_porsi = 0
+        curr = self.top
+        while curr is not None:
+            total_porsi += curr.jumlah
+            curr = curr.next
+        return total_porsi
+
+    def hardiman_tampilkan_keranjang(self):
+        """Menampilkan isi stack keranjang dari puncak (item terbaru) ke bawah."""
+        print("\n--- KERANJANG PESANAN AKTIF (STACK TOP -> BOTTOM) ---")
+        if self.top is None:
+            print("(Keranjang masih kosong)")
+            return
+        curr = self.top
+        urutan = 1
+        while curr is not None:
+            label_top = " <-- TOP (akan di-Undo jika pilih Undo)" if urutan == 1 else ""
+            print(
+                f"{urutan}. [{curr.kode_menu}] {curr.nama_menu} ({curr.kategori}) "
+                f"x{curr.jumlah} = {format_rupiah(curr.subtotal)}{label_top}"
+            )
+            curr = curr.next
+            urutan += 1
+        print(
+            f"Total Porsi: {self.hardiman_hitung_total_porsi()} | "
+            f"Total Tagihan: {format_rupiah(self.hardiman_hitung_total_harga())}"
+        )
+
+    def hardiman_ekspor_dan_kosongkan(self):
+        """
+        Mengonversi isi Stack menjadi Singly Linked List AldiansyahItemNode
+        dalam urutan input asli, lalu mengosongkan stack.
+        """
+        head_item = None
+        while self.top is not None:
+            node_stack = self.top
+            self.top = self.top.next
+            node_stack.next = None
+            item_baru = AldiansyahItemNode(
+                node_stack.kode_menu,
+                node_stack.nama_menu,
+                node_stack.kategori,
+                node_stack.harga_satuan,
+                node_stack.jumlah,
+            )
+            item_baru.next = head_item
+            head_item = item_baru
+        self.size = 0
+        return head_item
+
