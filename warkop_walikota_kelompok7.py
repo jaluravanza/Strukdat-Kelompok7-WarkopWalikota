@@ -507,3 +507,130 @@ class AldiansyahAntreanDapur:
             curr = curr.next
             posisi += 1
         print("=" * 72)
+
+
+class AldiansyahStrukNode:
+    """Node Doubly Linked List (prev & next) untuk menyimpan riwayat struk lunas."""
+
+    def __init__(self, pesanan, uang_bayar, kembalian):
+        self.pesanan = pesanan
+        self.uang_bayar = uang_bayar
+        self.kembalian = kembalian
+        self.prev = None
+        self.next = None
+
+
+class AldiansyahRiwayatStrukDLL:
+    """Doubly Linked List manual untuk menyimpan & menavigasi riwayat struk lunas."""
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.current = None
+        self.count = 0
+
+    def aldiansyah_is_empty(self):
+        """Memeriksa apakah riwayat struk masih kosong."""
+        return self.head is None
+
+    def aldiansyah_tambah_struk(self, pesanan, uang_bayar, kembalian):
+        """Menambahkan struk baru di tail Doubly Linked List dan mengarahkan current ke tail."""
+        node_baru = AldiansyahStrukNode(pesanan, uang_bayar, kembalian)
+        if self.head is None:
+            self.head = node_baru
+            self.tail = node_baru
+        else:
+            node_baru.prev = self.tail
+            self.tail.next = node_baru
+            self.tail = node_baru
+        self.current = node_baru
+        self.count += 1
+        return node_baru
+
+    def aldiansyah_maju(self):
+        """Menggeser pointer current maju (current = current.next)."""
+        if self.current is None:
+            return False, "Belum ada struk tersimpan."
+        if self.current.next is None:
+            return False, "Sudah berada di struk paling akhir (terbaru)."
+        self.current = self.current.next
+        return True, "Berhasil pindah ke struk berikutnya."
+
+    def aldiansyah_mundur(self):
+        """Menggeser pointer current mundur (current = current.prev)."""
+        if self.current is None:
+            return False, "Belum ada struk tersimpan."
+        if self.current.prev is None:
+            return False, "Sudah berada di struk paling awal (terlama)."
+        self.current = self.current.prev
+        return True, "Berhasil pindah ke struk sebelumnya."
+
+    def aldiansyah_ke_awal(self):
+        """Memindahkan pointer current ke head (struk pertama)."""
+        if self.head is None:
+            return False
+        self.current = self.head
+        return True
+
+    def aldiansyah_ke_akhir(self):
+        """Memindahkan pointer current ke tail (struk terakhir)."""
+        if self.tail is None:
+            return False
+        self.current = self.tail
+        return True
+
+    def aldiansyah_tampilkan_struk_aktif(self):
+        """Menampilkan detail lengkap struk yang sedang ditunjuk pointer current."""
+        if self.current is None:
+            print("\n(Belum ada riwayat struk lunas)")
+            return
+        node = self.current
+        p = node.pesanan
+        posisi_ke = 1
+        cek = self.head
+        while cek is not None and cek != node:
+            posisi_ke += 1
+            cek = cek.next
+
+        print("\n" + "=" * 54)
+        print(f"STRUK PEMBAYARAN WARKOP WALIKOTA ({posisi_ke} dari {self.count})")
+        print("=" * 54)
+        print(f"No. Struk   : #{p.nomor_struk}")
+        print(f"Pelanggan   : {p.nama_pelanggan}")
+        print(f"Jalur Dapur : {p.keterangan_antrean}")
+        print(f"Status      : {p.status_dapur}")
+        print("-" * 54)
+        item = p.items_head
+        while item is not None:
+            print(
+                f"- {item.nama_menu:<24} x{item.jumlah:<3} "
+                f"{format_rupiah(item.subtotal):>16}"
+            )
+            item = item.next
+        print("-" * 54)
+        print(f"Total Porsi : {p.total_porsi} porsi")
+        print(f"Total Harga : {format_rupiah(p.total_harga)}")
+        print(f"Uang Bayar  : {format_rupiah(node.uang_bayar)}")
+        print(f"Kembalian   : {format_rupiah(node.kembalian)}")
+        print(f"Pointer Prev: {'Ada' if node.prev is not None else 'None'} | "
+              f"Pointer Next: {'Ada' if node.next is not None else 'None'}")
+        print("=" * 54)
+
+    def aldiansyah_tampilkan_ringkasan(self):
+        """Menampilkan seluruh daftar ringkas struk dari head ke tail."""
+        print("\n--- DAFTAR RINGKAS RIWAYAT STRUK (HEAD -> TAIL) ---")
+        if self.head is None:
+            print("(Belum ada struk tersimpan)")
+            return
+        curr = self.head
+        nomor = 1
+        while curr is not None:
+            p = curr.pesanan
+            penanda = " <-- AKTIF" if curr == self.current else ""
+            print(
+                f"{nomor}. Struk #{p.nomor_struk} | {p.nama_pelanggan} | "
+                f"{p.total_porsi} porsi | {format_rupiah(p.total_harga)} | "
+                f"{p.status_dapur}{penanda}"
+            )
+            curr = curr.next
+            nomor += 1
