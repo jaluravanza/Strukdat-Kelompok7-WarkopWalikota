@@ -634,3 +634,440 @@ class AldiansyahRiwayatStrukDLL:
             )
             curr = curr.next
             nomor += 1
+
+
+# ==============================================================================
+# MODUL 4 — ALDIANSYAH
+# Sorting Manual: Bubble Sort (Menu Nama Z-A) + Selection Sort (Omzet Terbesar)
+# & Rekap Laporan TUTUP KASIR ke File .txt
+# ==============================================================================
+
+class AldiansyahAnalitikLaporan:
+    """
+    [KHUSUS KELOMPOK 7]
+    Menggunakan dua algoritma sorting manual dari nol:
+    - Bubble Sort    : Mengurutkan daftar menu berdasarkan Nama Z-A (Descending).
+    - Selection Sort : Mengurutkan transaksi berdasarkan Omzet Terbesar (Descending).
+    - Menyimpan rekap ke file 'laporan_warkop_walikota.txt'.
+    """
+
+    def aldiansyah_salin_menu_ke_array(self, katalog):
+        """Menyalin node menu Circular Singly Linked List ke array pre-allocated manual."""
+        jumlah = katalog.hardiman_count_nodes()
+        arr = [None] * jumlah
+        if katalog.head is None:
+            return arr, 0
+        curr = katalog.head
+        idx = 0
+        while idx < jumlah:
+            arr[idx] = curr
+            curr = curr.next
+            idx += 1
+        return arr, jumlah
+
+    def aldiansyah_salin_struk_ke_array(self, riwayat_dll):
+        """Menyalin node struk DLL ke array pre-allocated manual."""
+        jumlah = riwayat_dll.count
+        arr = [None] * jumlah
+        curr = riwayat_dll.head
+        idx = 0
+        while curr is not None and idx < jumlah:
+            arr[idx] = curr
+            curr = curr.next
+            idx += 1
+        return arr, jumlah
+
+    def aldiansyah_bubble_sort_menu_nama_za(self, arr, n):
+        """Bubble Sort manual: mengurutkan menu berdasarkan Nama Z-A (Desc)."""
+        i = 0
+        while i < n - 1:
+            j = 0
+            ditukar = False
+            while j < n - 1 - i:
+                if arr[j].nama.lower() < arr[j + 1].nama.lower():
+                    temp = arr[j]
+                    arr[j] = arr[j + 1]
+                    arr[j + 1] = temp
+                    ditukar = True
+                j += 1
+            if not ditukar:
+                break
+            i += 1
+
+    def aldiansyah_selection_sort_omzet_terbesar(self, arr, n):
+        """Selection Sort manual: mengurutkan transaksi dari omzet terbesar (Desc)."""
+        i = 0
+        while i < n - 1:
+            idx_max = i
+            j = i + 1
+            while j < n:
+                if arr[j].pesanan.total_harga > arr[idx_max].pesanan.total_harga:
+                    idx_max = j
+                j += 1
+            if idx_max != i:
+                temp = arr[i]
+                arr[i] = arr[idx_max]
+                arr[idx_max] = temp
+            i += 1
+
+    def aldiansyah_urutkan_menu(self, katalog):
+        """Menampilkan daftar menu terurut berdasarkan Nama Z-A (Bubble Sort)."""
+        arr, n = self.aldiansyah_salin_menu_ke_array(katalog)
+        self.aldiansyah_bubble_sort_menu_nama_za(arr, n)
+        print("\n" + "=" * 72)
+        print("MENU TERURUT: NAMA Z-A (BUBBLE SORT MANUAL - KELOMPOK 7)")
+        print("=" * 72)
+        if n == 0:
+            print("(Katalog menu kosong)")
+            print("=" * 72)
+            return arr
+        print(f"{'No':<4} {'Kode':<6} {'Nama Menu':<26} {'Kategori':<10} {'Harga':<14} {'Stok':<8}")
+        print("-" * 72)
+        i = 0
+        while i < n:
+            m = arr[i]
+            print(
+                f"{i + 1:<4} {m.kode:<6} {m.nama:<26} {m.kategori:<10} "
+                f"{format_rupiah(m.harga):<14} {m.stok} porsi"
+            )
+            i += 1
+        print("=" * 72)
+        return arr
+
+    def aldiansyah_urutkan_omzet(self, riwayat_dll):
+        """Mengembalikan array struk terurut dari Omzet Terbesar (Selection Sort)."""
+        arr, n = self.aldiansyah_salin_struk_ke_array(riwayat_dll)
+        self.aldiansyah_selection_sort_omzet_terbesar(arr, n)
+        return arr, n
+
+    def aldiansyah_tutup_kasir(self, riwayat_dll, katalog, nama_file="laporan_warkop_walikota.txt"):
+        """Menyusun rekap laporan urut Omzet Terbesar, mencetak, dan menulis ke file .txt."""
+        arr_struk, jumlah_struk = self.aldiansyah_urutkan_omzet(riwayat_dll)
+        arr_menu, jumlah_menu = self.aldiansyah_salin_menu_ke_array(katalog)
+        self.aldiansyah_bubble_sort_menu_nama_za(arr_menu, jumlah_menu)
+
+        total_omzet = 0
+        total_porsi_terjual = 0
+        i = 0
+        while i < jumlah_struk:
+            total_omzet += arr_struk[i].pesanan.total_harga
+            total_porsi_terjual += arr_struk[i].pesanan.total_porsi
+            i += 1
+
+        garis = "=" * 72
+        subgaris = "-" * 72
+        baris_laporan = ""
+        baris_laporan += garis + "\n"
+        baris_laporan += "LAPORAN TUTUP KASIR - WARKOP WALIKOTA (KELOMPOK 7)\n"
+        baris_laporan += "Sorting: Bubble Sort (Menu Z-A) & Selection Sort (Omzet Terbesar)\n"
+        baris_laporan += garis + "\n"
+        baris_laporan += f"Total Transaksi Lunas : {jumlah_struk} transaksi\n"
+        baris_laporan += f"Total Porsi Terjual   : {total_porsi_terjual} porsi\n"
+        baris_laporan += f"Total Omzet Harian    : {format_rupiah(total_omzet)}\n"
+        baris_laporan += subgaris + "\n"
+        baris_laporan += "DAFTAR TRANSAKSI (DIURUTKAN DARI OMZET TERBESAR):\n"
+        baris_laporan += subgaris + "\n"
+
+        if jumlah_struk == 0:
+            baris_laporan += "(Belum ada transaksi lunas pada shift ini)\n"
+        else:
+            i = 0
+            while i < jumlah_struk:
+                s = arr_struk[i]
+                p = s.pesanan
+                baris_laporan += (
+                    f"{i + 1}. Struk #{p.nomor_struk} | {p.nama_pelanggan} | "
+                    f"{p.total_porsi} porsi | Omzet: {format_rupiah(p.total_harga)} | "
+                    f"Status: {p.status_dapur}\n"
+                )
+                item = p.items_head
+                while item is not None:
+                    baris_laporan += (
+                        f"     - {item.nama_menu} x{item.jumlah} "
+                        f"({format_rupiah(item.subtotal)})\n"
+                    )
+                    item = item.next
+                i += 1
+
+        baris_laporan += subgaris + "\n"
+        baris_laporan += "SISA STOK KATALOG MENU (URUT NAMA Z-A):\n"
+        baris_laporan += subgaris + "\n"
+        if jumlah_menu == 0:
+            baris_laporan += "(Katalog menu kosong)\n"
+        else:
+            i = 0
+            while i < jumlah_menu:
+                m = arr_menu[i]
+                baris_laporan += (
+                    f"- [{m.kode}] {m.nama} ({m.kategori}) | "
+                    f"{format_rupiah(m.harga)} | Sisa Stok: {m.stok} porsi\n"
+                )
+                i += 1
+        baris_laporan += garis + "\n"
+
+        with open(nama_file, "w", encoding="utf-8") as file_out:
+            file_out.write(baris_laporan)
+
+        print("\n" + baris_laporan)
+        print(f"[OK] Laporan berhasil disimpan ke file '{nama_file}'.")
+        return baris_laporan
+
+
+# ==============================================================================
+# ANTARMUKA CLI & ALUR PROGRAM UTAMA
+# ==============================================================================
+
+def menu_kelola_katalog(katalog):
+    """Sub-menu pengelolaan katalog menu (Modul 1)."""
+    while True:
+        print("\n--- KELOLA KATALOG MENU (MODUL 1 - KELOMPOK 7) ---")
+        print("1. Tampilkan Katalog Menu")
+        print("2. Tambah Menu Baru (Circular Linked List)")
+        print("3. Cari Menu Berdasarkan Kode")
+        print("4. Hitung Jumlah Node Aktif (count_nodes)")
+        print("5. Cari Menu Termahal (cari_termahal)")
+        print("0. Kembali ke Menu Utama")
+        pilih = input("Pilih aksi: ").strip()
+
+        if pilih == "1":
+            katalog.hardiman_tampilkan_katalog()
+        elif pilih == "2":
+            kode = input_int("Masukkan kode menu (angka): ", 1)
+            if katalog.hardiman_cari_menu(kode) is not None:
+                print(f"[!] Kode menu {kode} sudah terdaftar.")
+                continue
+            nama = input_teks_wajib("Masukkan nama menu: ")
+            kategori = input_kategori()
+            harga = input_int("Masukkan harga satuan (Rp): ", 1)
+            stok = input_int("Masukkan stok awal: ", 0)
+            katalog.hardiman_tambah_menu(kode, nama, kategori, harga, stok)
+            print(f"[OK] Menu '{nama}' berhasil ditambahkan ke Circular List.")
+        elif pilih == "3":
+            kode = input_int("Masukkan kode menu yang dicari: ", 1)
+            hasil = katalog.hardiman_cari_menu(kode)
+            if hasil is None:
+                print(f"[!] Menu dengan kode {kode} tidak ditemukan.")
+            else:
+                print(
+                    f"[Ditemukan] [{hasil.kode}] {hasil.nama} ({hasil.kategori}) | "
+                    f"Harga: {format_rupiah(hasil.harga)} | Stok: {hasil.stok} porsi"
+                )
+        elif pilih == "4":
+            jumlah = katalog.hardiman_count_nodes()
+            print(f"[OK] Jumlah node menu aktif dalam Circular List: {jumlah} menu.")
+        elif pilih == "5":
+            termahal = katalog.hardiman_cari_termahal()
+            if termahal is None:
+                print("[!] Katalog menu kosong.")
+            else:
+                print(
+                    f"[MENU TERMAHAL] [{termahal.kode}] {termahal.nama} ({termahal.kategori}) | "
+                    f"Harga: {format_rupiah(termahal.harga)} | Stok: {termahal.stok} porsi"
+                )
+        elif pilih == "0":
+            break
+        else:
+            print("[!] Pilihan tidak valid.")
+
+
+def menu_transaksi_kasir(katalog, antrean_dapur, riwayat_dll, nomor_struk_berikutnya):
+    """Sub-menu transaksi kasir menggunakan Stack Undo (Modul 3A) & Checkout."""
+    keranjang = HardimanUndoStack()
+    nama_pelanggan = input_teks_wajib("Masukkan nama pelanggan: ")
+
+    while True:
+        print(f"\n--- KASIR AKTIF | Pelanggan: {nama_pelanggan} (Struk #{nomor_struk_berikutnya}) ---")
+        print("1. Lihat Katalog Menu")
+        print("2. Tambah Item ke Pesanan (Push ke Stack & Kurangi Stok)")
+        print("3. Undo Item Terakhir (Pop Stack & Kembalikan Stok)")
+        print("4. Lihat Keranjang Pesanan")
+        print("5. Checkout & Bayar (Kirim ke Antrean Dapur + Simpan Struk DLL)")
+        print("0. Batalkan Pesanan & Kembali (Kembalikan Semua Stok)")
+        pilih = input("Pilih aksi kasir: ").strip()
+
+        if pilih == "1":
+            katalog.hardiman_tampilkan_katalog()
+        elif pilih == "2":
+            katalog.hardiman_tampilkan_katalog()
+            kode = input_int("Masukkan kode menu: ", 1)
+            jumlah = input_int("Masukkan jumlah porsi: ", 1)
+            berhasil, pesan = keranjang.hardiman_push_item(katalog, kode, jumlah)
+            print(("[OK] " if berhasil else "[!] ") + pesan)
+        elif pilih == "3":
+            item_undo = keranjang.hardiman_pop_undo(katalog)
+            if item_undo is None:
+                print("[!] Keranjang kosong, tidak ada item untuk di-Undo.")
+            else:
+                print(
+                    f"[OK] Undo berhasil: {item_undo.nama_menu} x{item_undo.jumlah} "
+                    f"dibatalkan & stok dikembalikan."
+                )
+        elif pilih == "4":
+            keranjang.hardiman_tampilkan_keranjang()
+        elif pilih == "5":
+            if keranjang.hardiman_is_empty():
+                print("[!] Keranjang masih kosong. Tambahkan item terlebih dahulu.")
+                continue
+            total_harga = keranjang.hardiman_hitung_total_harga()
+            total_porsi = keranjang.hardiman_hitung_total_porsi()
+            keranjang.hardiman_tampilkan_keranjang()
+            print(f"Total yang harus dibayar: {format_rupiah(total_harga)}")
+            uang_bayar = input_int("Masukkan uang pembayaran (Rp): ", total_harga)
+            kembalian = uang_bayar - total_harga
+
+            items_head = keranjang.hardiman_ekspor_dan_kosongkan()
+            pesanan = AldiansyahPesanan(
+                nomor_struk_berikutnya,
+                nama_pelanggan,
+                items_head,
+                total_porsi,
+                total_harga,
+            )
+            antrean_dapur.aldiansyah_enqueue(pesanan)
+            riwayat_dll.aldiansyah_tambah_struk(pesanan, uang_bayar, kembalian)
+            print(
+                f"[OK] Transaksi Struk #{nomor_struk_berikutnya} lunas! "
+                f"Kembalian: {format_rupiah(kembalian)} | "
+                f"Masuk antrean dapur: {pesanan.keterangan_antrean}."
+            )
+            riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+            return nomor_struk_berikutnya + 1
+        elif pilih == "0":
+            jumlah_batal = 0
+            while not keranjang.hardiman_is_empty():
+                keranjang.hardiman_pop_undo(katalog)
+                jumlah_batal += 1
+            print(f"[OK] Pesanan dibatalkan ({jumlah_batal} baris item dikembalikan ke stok).")
+            return nomor_struk_berikutnya
+        else:
+            print("[!] Pilihan tidak valid.")
+
+
+def menu_antrean_dapur(antrean_dapur):
+    """Sub-menu manajemen antrean dapur (Modul 2)."""
+    while True:
+        print("\n--- MANAJEMEN ANTREAN DAPUR (MODUL 2 - KELOMPOK 7) ---")
+        print("1. Tampilkan Antrean Dapur")
+        print("2. Lihat Pesanan Terdepan (Peek)")
+        print("3. Proses & Sajikan Pesanan Terdepan (Dequeue)")
+        print("0. Kembali ke Menu Utama")
+        pilih = input("Pilih aksi: ").strip()
+
+        if pilih == "1":
+            antrean_dapur.aldiansyah_tampilkan_antrean()
+        elif pilih == "2":
+            depan = antrean_dapur.aldiansyah_peek()
+            if depan is None:
+                print("[!] Antrean dapur kosong.")
+            else:
+                print(
+                    f"[PEEK] Struk #{depan.nomor_struk} | Pelanggan: {depan.nama_pelanggan} | "
+                    f"{depan.total_porsi} porsi | {format_rupiah(depan.total_harga)} | "
+                    f"[{depan.keterangan_antrean}]"
+                )
+        elif pilih == "3":
+            selesai = antrean_dapur.aldiansyah_dequeue()
+            if selesai is None:
+                print("[!] Antrean dapur kosong, tidak ada pesanan yang diproses.")
+            else:
+                print(
+                    f"[OK] Pesanan Struk #{selesai.nomor_struk} ({selesai.nama_pelanggan}) "
+                    f"telah selesai disajikan!"
+                )
+        elif pilih == "0":
+            break
+        else:
+            print("[!] Pilihan tidak valid.")
+
+
+def menu_riwayat_struk(riwayat_dll):
+    """Sub-menu navigasi riwayat struk Doubly Linked List (Modul 3B)."""
+    while True:
+        print("\n--- NAVIGASI RIWAYAT STRUK DLL (MODUL 3B) ---")
+        print("1. Tampilkan Struk Aktif (Current)")
+        print("2. Navigasi Mundur (Prev)")
+        print("3. Navigasi Maju (Next)")
+        print("4. Lompat ke Struk Pertama (Head)")
+        print("5. Lompat ke Struk Terakhir (Tail)")
+        print("6. Tampilkan Daftar Ringkas Semua Struk")
+        print("0. Kembali ke Menu Utama")
+        pilih = input("Pilih aksi: ").strip()
+
+        if pilih == "1":
+            riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+        elif pilih == "2":
+            ok, msg = riwayat_dll.aldiansyah_mundur()
+            print(("[OK] " if ok else "[!] ") + msg)
+            if ok:
+                riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+        elif pilih == "3":
+            ok, msg = riwayat_dll.aldiansyah_maju()
+            print(("[OK] " if ok else "[!] ") + msg)
+            if ok:
+                riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+        elif pilih == "4":
+            if riwayat_dll.aldiansyah_ke_awal():
+                riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+            else:
+                print("[!] Belum ada riwayat struk.")
+        elif pilih == "5":
+            if riwayat_dll.aldiansyah_ke_akhir():
+                riwayat_dll.aldiansyah_tampilkan_struk_aktif()
+            else:
+                print("[!] Belum ada riwayat struk.")
+        elif pilih == "6":
+            riwayat_dll.aldiansyah_tampilkan_ringkasan()
+        elif pilih == "0":
+            break
+        else:
+            print("[!] Pilihan tidak valid.")
+
+
+def jalankan_program():
+    """Titik masuk utama aplikasi CLI Kasir Warkop Walikota Kelompok 7."""
+    katalog = HardimanMenuLinkedList()
+    antrean_dapur = AldiansyahAntreanDapur()
+    riwayat_dll = AldiansyahRiwayatStrukDLL()
+    analitik = AldiansyahAnalitikLaporan()
+    nomor_struk = 1001
+
+    while True:
+        print("\n" + "=" * 62)
+        print("   SISTEM KASIR & ANTREAN DAPUR WARKOP WALIKOTA (KELOMPOK 7)")
+        print("=" * 62)
+        print("1. Lihat Katalog Menu")
+        print("2. Kelola Katalog Menu (Circular / Count Nodes / Termahal)")
+        print("3. Transaksi Kasir & Buat Pesanan Baru (Stack Undo -> Queue)")
+        print("4. Manajemen Antrean Dapur (Semua Makanan Setelah Minuman)")
+        print("5. Navigasi Riwayat Struk (Doubly Linked List Maju/Mundur)")
+        print("6. Urutkan Daftar Menu (Bubble Sort: Nama Z-A)")
+        print("7. TUTUP KASIR & Simpan Laporan (laporan_warkop_walikota.txt)")
+        print("0. Keluar Program")
+        print("=" * 62)
+        pilihan = input("Pilih menu utama: ").strip()
+
+        if pilihan == "1":
+            katalog.hardiman_tampilkan_katalog()
+        elif pilihan == "2":
+            menu_kelola_katalog(katalog)
+        elif pilihan == "3":
+            nomor_struk = menu_transaksi_kasir(
+                katalog, antrean_dapur, riwayat_dll, nomor_struk
+            )
+        elif pilihan == "4":
+            menu_antrean_dapur(antrean_dapur)
+        elif pilihan == "5":
+            menu_riwayat_struk(riwayat_dll)
+        elif pilihan == "6":
+            analitik.aldiansyah_urutkan_menu(katalog)
+        elif pilihan == "7":
+            analitik.aldiansyah_tutup_kasir(riwayat_dll, katalog)
+        elif pilihan == "0":
+            print("Terima kasih telah menggunakan sistem kasir Warkop Walikota!")
+            break
+        else:
+            print("[!] Pilihan menu tidak valid.")
+
+
+if __name__ == "__main__":
+    jalankan_program()
