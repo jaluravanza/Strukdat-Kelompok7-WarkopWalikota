@@ -352,3 +352,158 @@ class HardimanUndoStack:
         self.size = 0
         return head_item
 
+
+
+# ==============================================================================
+# MODUL 2 & MODUL 3 BAGIAN B — ALDIANSYAH
+# Modul 2  : Antrean Dapur (Semua item Makanan diproses setelah Minuman selesai)
+# Modul 3B : Riwayat Struk via Doubly Linked List (prev & next)
+# ==============================================================================
+
+class AldiansyahItemNode:
+    """Node Linked List untuk menyimpan rincian item dalam satu pesanan/struk."""
+
+    def __init__(self, kode_menu, nama_menu, kategori, harga_satuan, jumlah):
+        self.kode_menu = kode_menu
+        self.nama_menu = nama_menu
+        self.kategori = kategori
+        self.harga_satuan = harga_satuan
+        self.jumlah = jumlah
+        self.subtotal = harga_satuan * jumlah
+        self.next = None
+
+
+class AldiansyahPesanan:
+    """Objek data transaksi pesanan pelanggan."""
+
+    def __init__(self, nomor_struk, nama_pelanggan, items_head, total_porsi, total_harga):
+        self.nomor_struk = nomor_struk
+        self.nama_pelanggan = nama_pelanggan
+        self.items_head = items_head
+        self.total_porsi = total_porsi
+        self.total_harga = total_harga
+        self.status_dapur = "Menunggu di Dapur"
+        self.keterangan_antrean = "Reguler"
+
+    def aldiansyah_is_semua_makanan(self):
+        """Mengembalikan True jika seluruh item dalam pesanan berkategori Makanan."""
+        if self.items_head is None:
+            return False
+        curr = self.items_head
+        while curr is not None:
+            if curr.kategori != "Makanan":
+                return False
+            curr = curr.next
+        return True
+
+
+class AldiansyahQueueNode:
+    """Node Linked List untuk Antrean Dapur."""
+
+    def __init__(self, pesanan):
+        self.pesanan = pesanan
+        self.next = None
+
+
+class AldiansyahAntreanDapur:
+    """
+    [KHUSUS KELOMPOK 7]
+    Priority Queue berbasis Linked List (head & tail):
+    Pesanan yang seluruh itemnya kategori Makanan diproses setelah
+    pesanan yang mengandung Minuman selesai.
+    """
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.count = 0
+
+    def aldiansyah_is_empty(self):
+        """Memeriksa apakah antrean dapur kosong."""
+        return self.head is None
+
+    def aldiansyah_enqueue(self, pesanan):
+        """
+        Memasukkan pesanan ke antrean dapur:
+        - Semua Makanan -> diletakkan di belakang (tail) setelah pesanan Minuman.
+        - Mengandung Minuman -> diletakkan sebelum blok semua-Makanan (FIFO sesama Minuman).
+        """
+        node_baru = AldiansyahQueueNode(pesanan)
+        semua_makanan = pesanan.aldiansyah_is_semua_makanan()
+        pesanan.keterangan_antrean = (
+            "Semua Makanan (Setelah Minuman)" if semua_makanan else "Prioritas Minuman"
+        )
+
+        if self.head is None:
+            self.head = node_baru
+            self.tail = node_baru
+            self.count += 1
+            return
+
+        if semua_makanan:
+            self.tail.next = node_baru
+            self.tail = node_baru
+            self.count += 1
+            return
+
+        # Jika head adalah pesanan semua-Makanan, sisipkan pesanan Minuman di paling depan
+        if self.head.pesanan.aldiansyah_is_semua_makanan():
+            node_baru.next = self.head
+            self.head = node_baru
+            self.count += 1
+            return
+
+        # Sisipkan di belakang pesanan Minuman terakhir agar FIFO terjaga
+        curr = self.head
+        while curr.next is not None and not curr.next.pesanan.aldiansyah_is_semua_makanan():
+            curr = curr.next
+        node_baru.next = curr.next
+        curr.next = node_baru
+        if curr == self.tail:
+            self.tail = node_baru
+        self.count += 1
+
+    def aldiansyah_dequeue(self):
+        """Memproses dan mengeluarkan pesanan terdepan (head) dari antrean dapur."""
+        if self.head is None:
+            return None
+        node_keluar = self.head
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        node_keluar.next = None
+        self.count -= 1
+        node_keluar.pesanan.status_dapur = "Selesai Disajikan"
+        return node_keluar.pesanan
+
+    def aldiansyah_peek(self):
+        """Melihat pesanan paling depan tanpa menghapusnya dari antrean."""
+        if self.head is None:
+            return None
+        return self.head.pesanan
+
+    def aldiansyah_tampilkan_antrean(self):
+        """Menampilkan seluruh antrean dapur dari head ke tail."""
+        print("\n" + "=" * 72)
+        print("ANTREAN DAPUR (KELOMPOK 7: SEMUA MAKANAN SETELAH MINUMAN SELESAI)")
+        print("=" * 72)
+        if self.head is None:
+            print("(Antrean dapur kosong)")
+            print("=" * 72)
+            return
+        curr = self.head
+        posisi = 1
+        while curr is not None:
+            p = curr.pesanan
+            print(
+                f"{posisi}. Struk #{p.nomor_struk} | Pelanggan: {p.nama_pelanggan} | "
+                f"Total: {p.total_porsi} porsi ({format_rupiah(p.total_harga)}) | "
+                f"[{p.keterangan_antrean}]"
+            )
+            item_curr = p.items_head
+            while item_curr is not None:
+                print(f"     - {item_curr.nama_menu} ({item_curr.kategori}) x{item_curr.jumlah}")
+                item_curr = item_curr.next
+            curr = curr.next
+            posisi += 1
+        print("=" * 72)
